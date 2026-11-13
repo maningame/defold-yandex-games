@@ -818,6 +818,14 @@ static int Init_Environment(lua_State *L) {
 
 #pragma region Fullscreen Adv
 
+// The SDK may report an error and then close (or close and then error): callbacks are destroyed
+// once, on close, and library_ysdk.js drops every event after close
+static void DestroyCallbackIfValid(dmScript::LuaCallbackInfo *callback) {
+  if (dmScript::IsCallbackValid(callback)) {
+    dmScript::DestroyCallback(callback);
+  }
+}
+
 static void CPP_ShowFullscreenAdv_Handler(dmScript::LuaCallbackInfo *onOpen,
                                           dmScript::LuaCallbackInfo *onClose,
                                           dmScript::LuaCallbackInfo *onError,
@@ -826,95 +834,61 @@ static void CPP_ShowFullscreenAdv_Handler(dmScript::LuaCallbackInfo *onOpen,
                                           const char *data) {
   switch (callbackType) {
   case 0: {
-    if (!dmScript::IsCallbackValid(onOpen)) {
-      return;
-    }
+    if (dmScript::IsCallbackValid(onOpen)) {
+      lua_State *L = dmScript::GetCallbackLuaContext(onOpen);
 
-    lua_State *L = dmScript::GetCallbackLuaContext(onOpen);
-
-    if (dmScript::SetupCallback(onOpen)) {
-      dmScript::PCall(L, 1, 0);
-      dmScript::TeardownCallback(onOpen);
-    } else {
-      dmLogError("Failed to setup onOpen");
+      if (dmScript::SetupCallback(onOpen)) {
+        dmScript::PCall(L, 1, 0);
+        dmScript::TeardownCallback(onOpen);
+      } else {
+        dmLogError("Failed to setup onOpen");
+      }
     }
     break;
   }
   case 1: {
-    if (!dmScript::IsCallbackValid(onClose)) {
-      return;
-    }
+    if (dmScript::IsCallbackValid(onClose)) {
+      lua_State *L = dmScript::GetCallbackLuaContext(onClose);
 
-    lua_State *L = dmScript::GetCallbackLuaContext(onClose);
-
-    if (dmScript::SetupCallback(onClose)) {
-      if (strcmp(data, "true") == 0) {
-        lua_pushboolean(L, 1);
+      if (dmScript::SetupCallback(onClose)) {
+        lua_pushboolean(L, strcmp(data, "true") == 0 ? 1 : 0);
+        dmScript::PCall(L, 2, 0);
+        dmScript::TeardownCallback(onClose);
       } else {
-        lua_pushboolean(L, 0);
+        dmLogError("Failed to setup onClose");
       }
-      dmScript::PCall(L, 2, 0);
-      dmScript::TeardownCallback(onClose);
-    } else {
-      dmLogError("Failed to setup onClose");
     }
 
-    if (dmScript::IsCallbackValid(onOpen)) {
-      dmScript::DestroyCallback(onOpen);
-    }
-    if (dmScript::IsCallbackValid(onError)) {
-      dmScript::DestroyCallback(onError);
-    }
-    if (dmScript::IsCallbackValid(onOffline)) {
-      dmScript::DestroyCallback(onOffline);
-    }
+    DestroyCallbackIfValid(onOpen);
+    DestroyCallbackIfValid(onClose);
+    DestroyCallbackIfValid(onError);
+    DestroyCallbackIfValid(onOffline);
     break;
   }
   case 2: {
-    if (!dmScript::IsCallbackValid(onError)) {
-      return;
-    }
+    if (dmScript::IsCallbackValid(onError)) {
+      lua_State *L = dmScript::GetCallbackLuaContext(onError);
 
-    lua_State *L = dmScript::GetCallbackLuaContext(onError);
-
-    if (dmScript::SetupCallback(onError)) {
-      lua_pushstring(L, data);
-      dmScript::PCall(L, 2, 0);
-      dmScript::TeardownCallback(onError);
-    } else {
-      dmLogError("Failed to setup onError");
-    }
-
-    if (dmScript::IsCallbackValid(onOpen)) {
-      dmScript::DestroyCallback(onOpen);
-    }
-    if (dmScript::IsCallbackValid(onOffline)) {
-      dmScript::DestroyCallback(onOffline);
+      if (dmScript::SetupCallback(onError)) {
+        lua_pushstring(L, data);
+        dmScript::PCall(L, 2, 0);
+        dmScript::TeardownCallback(onError);
+      } else {
+        dmLogError("Failed to setup onError");
+      }
     }
     break;
   }
   case 3: {
-    if (!dmScript::IsCallbackValid(onOffline)) {
-      return;
-    }
-
-    lua_State *L = dmScript::GetCallbackLuaContext(onOffline);
-
-    if (dmScript::SetupCallback(onOffline)) {
-      dmScript::PCall(L, 1, 0);
-      dmScript::TeardownCallback(onOffline);
-    } else {
-      dmLogError("Failed to setup onOffline");
-    }
-
-    if (dmScript::IsCallbackValid(onOpen)) {
-      dmScript::DestroyCallback(onOpen);
-    }
-    if (dmScript::IsCallbackValid(onError)) {
-      dmScript::DestroyCallback(onError);
-    }
     if (dmScript::IsCallbackValid(onOffline)) {
-      dmScript::DestroyCallback(onOffline);
+      lua_State *L = dmScript::GetCallbackLuaContext(onOffline);
+
+      if (dmScript::SetupCallback(onOffline)) {
+        dmScript::PCall(L, 1, 0);
+        dmScript::TeardownCallback(onOffline);
+      } else {
+        dmLogError("Failed to setup onOffline");
+      }
     }
     break;
   }
@@ -981,81 +955,60 @@ static void CPP_ShowRewardedVideo_Handler(dmScript::LuaCallbackInfo *onOpen,
                                           const char *data) {
   switch (callbackType) {
   case 0: {
-    if (!dmScript::IsCallbackValid(onOpen)) {
-      return;
-    }
+    if (dmScript::IsCallbackValid(onOpen)) {
+      lua_State *L = dmScript::GetCallbackLuaContext(onOpen);
 
-    lua_State *L = dmScript::GetCallbackLuaContext(onOpen);
-
-    if (dmScript::SetupCallback(onOpen)) {
-      dmScript::PCall(L, 1, 0);
-      dmScript::TeardownCallback(onOpen);
-    } else {
-      dmLogError("Failed to setup onOpen");
+      if (dmScript::SetupCallback(onOpen)) {
+        dmScript::PCall(L, 1, 0);
+        dmScript::TeardownCallback(onOpen);
+      } else {
+        dmLogError("Failed to setup onOpen");
+      }
     }
     break;
   }
   case 1: {
-    if (!dmScript::IsCallbackValid(onRewarded)) {
-      return;
+    if (dmScript::IsCallbackValid(onRewarded)) {
+      lua_State *L = dmScript::GetCallbackLuaContext(onRewarded);
+
+      if (dmScript::SetupCallback(onRewarded)) {
+        dmScript::PCall(L, 1, 0);
+        dmScript::TeardownCallback(onRewarded);
+      } else {
+        dmLogError("Failed to setup onRewarded");
+      }
     }
-
-    lua_State *L = dmScript::GetCallbackLuaContext(onRewarded);
-
-    if (dmScript::SetupCallback(onRewarded)) {
-      dmScript::PCall(L, 1, 0);
-      dmScript::TeardownCallback(onRewarded);
-    } else {
-      dmLogError("Failed to setup onRewarded");
-    }
-
     break;
   }
   case 2: {
-    if (!dmScript::IsCallbackValid(onClose)) {
-      return;
+    if (dmScript::IsCallbackValid(onClose)) {
+      lua_State *L = dmScript::GetCallbackLuaContext(onClose);
+
+      if (dmScript::SetupCallback(onClose)) {
+        dmScript::PCall(L, 1, 0);
+        dmScript::TeardownCallback(onClose);
+      } else {
+        dmLogError("Failed to setup onClose");
+      }
     }
 
-    lua_State *L = dmScript::GetCallbackLuaContext(onClose);
-
-    if (dmScript::SetupCallback(onClose)) {
-      dmScript::PCall(L, 1, 0);
-      dmScript::TeardownCallback(onClose);
-    } else {
-      dmLogError("Failed to setup onClose");
-    }
-
-    if (dmScript::IsCallbackValid(onOpen)) {
-      dmScript::DestroyCallback(onOpen);
-    }
-    if (dmScript::IsCallbackValid(onError)) {
-      dmScript::DestroyCallback(onError);
-    }
+    DestroyCallbackIfValid(onOpen);
+    DestroyCallbackIfValid(onRewarded);
+    DestroyCallbackIfValid(onClose);
+    DestroyCallbackIfValid(onError);
     break;
   }
   case 3: {
-    if (!dmScript::IsCallbackValid(onError)) {
-      return;
-    }
+    if (dmScript::IsCallbackValid(onError)) {
+      lua_State *L = dmScript::GetCallbackLuaContext(onError);
 
-    lua_State *L = dmScript::GetCallbackLuaContext(onError);
-
-    if (dmScript::SetupCallback(onError)) {
-      lua_pushstring(L, data);
-      dmScript::PCall(L, 2, 0);
-      dmScript::TeardownCallback(onError);
-    } else {
-      dmLogError("Failed to setup onError");
-    }
-
-    if (dmScript::IsCallbackValid(onOpen)) {
-      dmScript::DestroyCallback(onOpen);
-    }
-    if (dmScript::IsCallbackValid(onClose)) {
-      dmScript::DestroyCallback(onClose);
-    }
-    if (dmScript::IsCallbackValid(onRewarded)) {
-      dmScript::DestroyCallback(onRewarded);
+      if (dmScript::SetupCallback(onError)) {
+        lua_pushstring(L, data);
+        dmScript::PCall(L, 2, 0);
+        dmScript::TeardownCallback(onError);
+      } else {
+        dmLogError("Failed to setup onError");
+      }
     }
     break;
   }

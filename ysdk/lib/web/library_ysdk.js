@@ -344,37 +344,51 @@ let LisGamesSDKLib = {
 //#region Adv
 
   JS_ShowFullscreenAdv: function (handler, onOpen, onClose, onError, onOffline) {
+    // After close the native side has destroyed the callbacks: later events must not reach it
+    let isClosed = false;
     window.ysdk.adv.showFullscreenAdv({
         callbacks: {
             onOpen: function() {
+              if (isClosed) return;
               {{{ makeDynCall('viiiiii', 'handler') }}}(onOpen, onClose, onError, onOffline, 0, YGDefold.allocateString(''));
             },
             onClose: function(wasShown) {
+              if (isClosed) return;
+              isClosed = true;
               {{{ makeDynCall('viiiiii', 'handler') }}}(onOpen, onClose, onError, onOffline, 1, YGDefold.allocateJSON(wasShown));
             },
             onError: function(error) {
+              if (isClosed) return;
               {{{ makeDynCall('viiiiii', 'handler') }}}(onOpen, onClose, onError, onOffline, 2, YGDefold.allocateString(error.toString()));
             },
             onOffline: function() {
+              if (isClosed) return;
               {{{ makeDynCall('viiiiii', 'handler') }}}(onOpen, onClose, onError, onOffline, 3, YGDefold.allocateString(''));
             }
         }
     });
   },
 
-  JS_ShowRewardedVideo: function (handler, onOpen, onRewarded, onClose, onError) {   
+  JS_ShowRewardedVideo: function (handler, onOpen, onRewarded, onClose, onError) {
+    // After close the native side has destroyed the callbacks: later events must not reach it
+    let isClosed = false;
     window.ysdk.adv.showRewardedVideo({
         callbacks: {
             onOpen: function() {
+              if (isClosed) return;
               {{{ makeDynCall('viiiiii', 'handler') }}}(onOpen, onRewarded, onClose, onError, 0, YGDefold.allocateString(''));
             },
             onRewarded: function() {
+              if (isClosed) return;
               {{{ makeDynCall('viiiiii', 'handler') }}}(onOpen, onRewarded, onClose, onError, 1, YGDefold.allocateString(''));
             },
             onClose: function() {
+              if (isClosed) return;
+              isClosed = true;
               {{{ makeDynCall('viiiiii', 'handler') }}}(onOpen, onRewarded, onClose, onError, 2, YGDefold.allocateString(''));
             },
-            onError: function(error) { 
+            onError: function(error) {
+              if (isClosed) return;
               {{{ makeDynCall('viiiiii', 'handler') }}}(onOpen, onRewarded, onClose, onError, 3, YGDefold.allocateString(error.toString()));
             }
         }
