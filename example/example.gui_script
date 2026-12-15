@@ -14,7 +14,13 @@ local function log(newline)
     end
 
     gui.set_text(node, text)
-    local text_metrics = gui.get_text_metrics_from_node(node)
+    -- gui.get_text_metrics_from_node is gone since Defold 1.13: measure with the node's font and layout
+    local text_metrics = resource.get_text_metrics(gui.get_font_resource(gui.get_font(node)), text, {
+        width = gui.get_size(node).x,
+        leading = gui.get_leading(node),
+        tracking = gui.get_tracking(node),
+        line_break = gui.get_line_break(node),
+    })
     local pos = gui.get_position(node)
     pos.y = 640 - math.min(0, gui.get_size(node).y - text_metrics.height);
     gui.set_position(node, pos)

@@ -23,6 +23,8 @@ All notable changes to this project will be documented in this file.
 - `payments.get_catalog` returned no image, price value and currency code (`imageURI`, `priceValue`,
   `priceCurrencyCode`)
 - A single unsupported event no longer breaks the subscription to the remaining ones
+- The example's GUI did not start on Defold 1.13 and newer: it called `gui.get_text_metrics_from_node`, removed from
+  the engine; the log now measures its text with `resource.get_text_metrics`
 
 ## [1.3.0] - 2024.12.1
 
