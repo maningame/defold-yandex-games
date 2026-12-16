@@ -27,6 +27,13 @@ the upstream `v1.3.0` it carries the fixes below and the two commits from
 [Vallix/yandex-games-defold](https://github.com/Vallix/yandex-games-defold). See `CHANGELOG.md` for the
 full list.
 
+Add the fork to `game.project` dependencies by its release tag:
+
+```ini
+[project]
+dependencies#0 = https://github.com/maningame/defold-yandex-games/archive/refs/tags/1.3.0-1.zip
+```
+
 ### `sdk_url` setting
 
 Upstream loads `/sdk.js` in production and the absolute `https://sdk.games.s3.yandex.net/sdk.js` on

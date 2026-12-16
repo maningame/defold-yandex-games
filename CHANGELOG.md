@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased] - Maningame fork
+## [1.3.0-1] - 2026.12.16 - Maningame fork
 
 ### Added
 
@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 - `ACCOUNT_SELECTION_DIALOG_OPENED` and `ACCOUNT_SELECTION_DIALOG_CLOSED` events
 - `environment.referrer` with the parameters of the promo deeplink the player came from
 - Retry, timeout and an on-screen error message instead of a blank page when the SDK fails to load
+- `leaderboards.set_score` takes an optional callback with the result instead of ignoring it
 
 ### Fixed
 
@@ -23,6 +24,11 @@ All notable changes to this project will be documented in this file.
 - `payments.get_catalog` returned no image, price value and currency code (`imageURI`, `priceValue`,
   `priceCurrencyCode`)
 - A single unsupported event no longer breaks the subscription to the remaining ones
+- Ad callbacks were destroyed twice when the SDK called `onError` and then `onClose` on a refused rewarded video:
+  the double free corrupted the heap and the Lua registry, and the game crashed in the garbage collector or `malloc`.
+  Now they are destroyed once, on close, events after close are dropped, and `on_close` and `on_rewarded` no longer
+  leak on every show
+- `ysdk.script_api` described callback arguments that did not match `ysdk.cpp`
 - The example's GUI did not start on Defold 1.13 and newer: it called `gui.get_text_metrics_from_node`, removed from
   the engine; the log now measures its text with `resource.get_text_metrics`
 - Defold 1.14.2 no longer warns `Extension 'ysdk' uses deprecated FExtensionOnEvent and ExtensionEvent`: the
