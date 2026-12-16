@@ -1878,10 +1878,6 @@ static dmExtension::Result OnUpdateYandexGames(dmExtension::Params *params) {
   return dmExtension::RESULT_OK;
 }
 
-static void OnEventYandexGames(dmExtension::Params *params,
-                               const dmExtension::Event *event) {}
-
 DM_DECLARE_EXTENSION(EXTENSION_SYMBOL, LIB_NAME, AppInitializeYandexGames,
                      AppFinalizeYandexGames, InitializeYandexGames,
-                     OnUpdateYandexGames, OnEventYandexGames,
-                     FinalizeYandexGames);
+                     OnUpdateYandexGames, 0, FinalizeYandexGames);

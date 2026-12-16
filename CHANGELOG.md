@@ -25,6 +25,8 @@ All notable changes to this project will be documented in this file.
 - A single unsupported event no longer breaks the subscription to the remaining ones
 - The example's GUI did not start on Defold 1.13 and newer: it called `gui.get_text_metrics_from_node`, removed from
   the engine; the log now measures its text with `resource.get_text_metrics`
+- Defold 1.14.2 no longer warns `Extension 'ysdk' uses deprecated FExtensionOnEvent and ExtensionEvent`: the
+  extension had an empty app event callback, now it has none
 
 ## [1.3.0] - 2024.12.1
 
