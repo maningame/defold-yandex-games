@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.3.0-1] - 2026.12.16 - Maningame fork
+## [1.4.0] - 2026.12.16
 
 ### Added
 

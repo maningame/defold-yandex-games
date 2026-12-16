@@ -31,7 +31,7 @@ Add the fork to `game.project` dependencies by its release tag:
 
 ```ini
 [project]
-dependencies#0 = https://github.com/maningame/defold-yandex-games/archive/refs/tags/1.3.0-1.zip
+dependencies#0 = https://github.com/maningame/defold-yandex-games/archive/refs/tags/1.4.0.zip
 ```
 
 ### `sdk_url` setting
